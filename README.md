@@ -9,6 +9,7 @@ It wraps the public [AgentCent](https://hub.celldc.top/apps/x402-router) catalog
 - **Zero dependencies** · Node 18+ · ~700 lines
 - **No custody, no payments** — see [Security model](#security-model)
 - **Korean and English** natural-language search out of the box
+- **Install:** `npx -y x402-router-mcp` — no clone needed
 
 [![x402-router-mcp MCP server](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp)
 
@@ -44,18 +45,24 @@ This MCP server answers those from a catalog of endpoints that were probed with 
 
 ## Install
 
-Requires Node 18 or newer. There is nothing to install — clone and run:
+Requires Node 18 or newer. There is nothing to install — run the published package straight from npm:
 
 ```bash
-git clone https://github.com/kgy7247/x402-router-mcp.git
-cd x402-router-mcp
-node index.js          # stdio transport (MCP clients)
+npx -y x402-router-mcp     # stdio transport (MCP clients)
 ```
 
 Check that it works:
 
 ```bash
-echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node index.js
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx -y x402-router-mcp
+```
+
+Prefer a local copy (to patch it or run offline):
+
+```bash
+git clone https://github.com/kgy7247/x402-router-mcp.git
+cd x402-router-mcp
+node index.js
 ```
 
 ### Claude Desktop
@@ -66,8 +73,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node index.js
 {
   "mcpServers": {
     "x402-router": {
-      "command": "node",
-      "args": ["/absolute/path/to/x402-router-mcp/index.js"],
+      "command": "npx",
+      "args": ["-y", "x402-router-mcp"],
       "env": {
         "X402_MCP_CLIENT": "claude-desktop"
       }
@@ -75,6 +82,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node index.js
   }
 }
 ```
+
+With a local clone, use `"command": "node"` and `"args": ["/absolute/path/to/x402-router-mcp/index.js"]` instead.
 
 ### Cursor
 
@@ -84,8 +93,8 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node index.js
 {
   "mcpServers": {
     "x402-router": {
-      "command": "node",
-      "args": ["/absolute/path/to/x402-router-mcp/index.js"],
+      "command": "npx",
+      "args": ["-y", "x402-router-mcp"],
       "env": { "X402_MCP_CLIENT": "cursor" }
     }
   }
@@ -94,7 +103,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node index.js
 
 ### Any other MCP client (stdio)
 
-Start `node /path/to/x402-router-mcp/index.js` and speak newline-delimited JSON-RPC 2.0 on stdin/stdout. `initialize`, `tools/list`, `tools/call` and `ping` are implemented; protocol versions `2025-06-18`, `2025-03-26` and `2024-11-05` are accepted.
+Start `npx -y x402-router-mcp` (or `node /path/to/x402-router-mcp/index.js` from a clone) and speak newline-delimited JSON-RPC 2.0 on stdin/stdout. `initialize`, `tools/list`, `tools/call` and `ping` are implemented; protocol versions `2025-06-18`, `2025-03-26` and `2024-11-05` are accepted.
 
 ## Example
 
