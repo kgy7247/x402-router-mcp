@@ -15,6 +15,17 @@ function trimSlash(url) {
   return String(url || '').replace(/\/+$/, '');
 }
 
+// The package version is read from package.json so the MCP handshake, the
+// User-Agent and the published tarball can never drift apart.
+const pkg = (() => {
+  try {
+    return require('../package.json');
+  } catch (err) {
+    return {};
+  }
+})();
+const version = typeof pkg.version === 'string' && pkg.version ? pkg.version : '0.0.0';
+
 /** `mcp-stdio`, `mcp-cursor`, `mcp-claude-desktop`, … — what the router counts in bySource. */
 function clientSource() {
   const client = env('X402_MCP_CLIENT', 'stdio')
@@ -35,9 +46,9 @@ const config = {
   testMode: ['1', 'true', 'yes'].includes(env('X402_MCP_TEST', '0').toLowerCase()),
   timeoutMs: Number(env('X402_TIMEOUT_MS', '20000')) || 20000,
   maxResults: Number(env('X402_MAX_RESULTS', '10')) || 10,
-  version: '0.1.0',
+  version,
   serverName: 'x402-router-mcp',
-  userAgent: 'x402-mcp-server/0.1.0 (CellDC x402 Router; buyer pays seller directly)',
+  userAgent: `x402-mcp-server/${version} (CellDC x402 Router; buyer pays seller directly)`,
 };
 
 module.exports = { config, clientSource, trimSlash };
