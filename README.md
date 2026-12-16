@@ -1,0 +1,195 @@
+# x402 Router MCP
+
+An [MCP](https://modelcontextprotocol.io) server that lets AI agents **discover, verify and inspect x402-paid HTTP APIs** — before a single cent is spent.
+
+It wraps the public [x402 Router](https://hub.celldc.top/apps/x402-router) catalog (search + SSRF-guarded, payment-free probing of HTTP 402 endpoints) and the [CellDC futures scanner](https://scanner.celldc.top) free samples. Works with Claude Desktop, Cursor, Cline, Continue, and any client that speaks MCP over stdio (JSON-RPC 2.0).
+
+- **Zero dependencies** · Node 18+ · ~700 lines
+- **No custody, no payments** — see [Security model](#security-model)
+- **Korean and English** natural-language search out of the box
+
+---
+
+## Why
+
+The x402 ecosystem is a market of machine-payable HTTP APIs. An agent that wants to buy one has to answer three questions first:
+
+1. Which service actually does what I need, and how much does it cost?
+2. Is it alive right now, and does its 402 challenge contain *complete, payable* terms?
+3. What exactly will I receive, and what does it expect me to send?
+
+This MCP server answers those from a catalog of endpoints that were probed with **no payment**: each record carries its price in USDC, verification status/score, latency, uptime, `when_to_call` guidance, and the exact payment terms. Nothing here moves money — the agent still makes the purchase itself, buyer to seller.
+
+## Tools
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `search_x402_services` | `query` (required), `max_price_usd`, `limit` (default 5, max 50) | Natural-language search over the catalog (Korean or English). Returns name, price, verification score, latency, `when_to_call` and the call URL for each match. |
+| `verify_x402_service` | `endpoint` (required) | Probes one seller endpoint through the router's SSRF-guarded prober **without paying**: requires HTTP 402 with parseable `accepts` terms (scheme, network, asset, amount, payTo). Returns the score, failing checks and **missing discovery metadata** (description / when_to_call / tags / price / category). Registers the endpoint first if it is not in the catalog yet. |
+| `get_service_details` | `service_id_or_endpoint` (required) | Full catalog record by id (`svc_…`) or by endpoint URL: metadata, payment terms, verification history, uptime, and how often the record has been shown in searches. |
+| `preview_futures_signal` | `type`: `squeeze` \| `funding` | Free sample from the CellDC Binance futures scanner (30 USD-M pairs). Useful to see the response shape before paying for `/v1/squeeze` (**$0.005**) or `/v1/funding` (**$0.003**). |
+
+`search_x402_services`, `get_service_details` and `preview_futures_signal` are read-only. `verify_x402_service` has a side effect: an endpoint that is not in the catalog yet gets registered (and probed) as part of the call.
+
+## Install
+
+Requires Node 18 or newer. There is nothing to install — clone and run:
+
+```bash
+git clone https://github.com/kgy7247/x402-router-mcp.git
+cd x402-router-mcp
+node index.js          # stdio transport (MCP clients)
+```
+
+Check that it works:
+
+```bash
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node index.js
+```
+
+### Claude Desktop
+
+`claude_desktop_config.json` (`~/Library/Application Support/Claude/` on macOS, `%APPDATA%\Claude\` on Windows):
+
+```json
+{
+  "mcpServers": {
+    "x402-router": {
+      "command": "node",
+      "args": ["/absolute/path/to/x402-router-mcp/index.js"],
+      "env": {
+        "X402_MCP_CLIENT": "claude-desktop"
+      }
+    }
+  }
+}
+```
+
+### Cursor
+
+`.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
+
+```json
+{
+  "mcpServers": {
+    "x402-router": {
+      "command": "node",
+      "args": ["/absolute/path/to/x402-router-mcp/index.js"],
+      "env": { "X402_MCP_CLIENT": "cursor" }
+    }
+  }
+}
+```
+
+### Any other MCP client (stdio)
+
+Start `node /path/to/x402-router-mcp/index.js` and speak newline-delimited JSON-RPC 2.0 on stdin/stdout. `initialize`, `tools/list`, `tools/call` and `ping` are implemented; protocol versions `2025-06-18`, `2025-03-26` and `2024-11-05` are accepted.
+
+## Example
+
+```
+> search_x402_services { "query": "펀딩비 과열된 코인", "limit": 2 }
+
+x402 services for "펀딩비 과열된 코인"
+3 match(es) in the catalog, showing 2 — source=mcp-stdio
+
+1. Binance funding rate & APR scan (30 symbols) — $0.003 · verified (score 100) · 812 ms
+   https://scanner.celldc.top/v1/funding
+   when: Call when you need the current funding rate, annualized APR and next funding
+         countdown per symbol before a funding-arb or carry trade ...
+2. ...
+
+Payment goes buyer -> seller, direct; the router never holds funds or keys.
+Read the 402 terms before paying.
+```
+
+```
+> verify_x402_service { "endpoint": "https://scanner.celldc.top/v1/funding" }
+
+https://scanner.celldc.top/v1/funding — verified (score 100), re-probed now
+price: $0.003 | latency: 810 ms | success rate: 1
+metadata: complete
+failing checks: none
+```
+
+Each tool returns one `content[{type:"text"}]` block: a short human-readable summary followed by the same data as indented JSON, so both a model and a human reading the transcript can use it.
+
+## Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `X402_ROUTER_URL` | `https://hub.celldc.top/apps/x402-router` | Base URL of the x402 Router (point it at your own instance if you run one). |
+| `X402_SCANNER_URL` | `https://scanner.celldc.top` | Base URL of the futures scanner used by `preview_futures_signal`. |
+| `X402_MCP_CLIENT` | `stdio` | Client label. Every router call is tagged `?source=mcp-<label>` plus `X-X402-Source` / `X-Source` headers. |
+| `X402_TIMEOUT_MS` | `20000` | Timeout for router/scanner requests. |
+| `X402_MCP_TEST` | `0` | Set to `1` to tag every call with `X-Test: 1`, so test traffic is counted separately from real traffic. |
+
+Copy `.env.example` to `.env` and use `node --env-file=.env index.js` (Node 20+) if you prefer a file.
+
+## Attribution
+
+The router counts this server's traffic as its own channel, so catalog owners can see where their impressions come from:
+
+- query searches and detail reads: `?source=mcp-<client>`
+- headers: `X-X402-Source: mcp-<client>`, `X-Source: mcp-<client>`
+- test mode: `X-Test: 1` → counted as internal tests, never as external traffic
+
+`GET /api/stats` on the router exposes the breakdown (`bySource`, `externalSearches`, `internalTestSearches`).
+
+## Security model
+
+**Non-custody.** Every tool reads public 402 terms or asks the router to probe an endpoint without payment. The router and this server hold no wallet, no private key and no balance, and no tool can authorize or settle a payment. Payment is always buyer → seller, direct. The server needs no credentials of its own: the router and the scanner are free read APIs.
+
+**SSRF defense.** `verify_x402_service` never fetches a seller URL itself — it delegates to the router's prober, which:
+
+- accepts `http`/`https` only,
+- resolves DNS, rejects private, loopback, link-local and cloud-metadata addresses, then pins the socket to the resolved public IP (DNS-rebinding safe),
+- does not follow redirects,
+- caps the response at 256 KB / 5 s,
+- rate-limits registration and re-checks.
+
+Non-`http(s)` schemes (`file:`, `data:`, `ftp:`, …) are rejected inside this server before any request is made. Verified behavior, live, on 2026-12-16:
+
+| Input | Result |
+| --- | --- |
+| `http://127.0.0.1:3048/health` | rejected — `private_ip` |
+| `http://169.254.169.254/latest/meta-data` | rejected — `private_ip` |
+| `http://10.0.0.5/x`, `http://192.168.0.10/x` | rejected — `private_ip` |
+| `file:///etc/passwd` | rejected locally; the router is never contacted |
+
+**Errors, not crashes.** Router failures surface as MCP tool errors (`isError: true`) with the router's error code (`private_ip`, `rate_limited`, `timeout`, …). A tool call never kills the transport, and malformed input gets `-32700` / `-32601` / `-32602` as appropriate.
+
+## Testing
+
+```bash
+npm test            # offline: real server over stdio against a local mock router/scanner — 20/20
+npm run test:live   # live: against the production router and scanner — 14/14
+```
+
+The offline suite asserts the four tool round-trips, the attribution headers the router actually receives, SSRF refusals, rate-limit surfacing, and JSON-RPC error handling. The live suite additionally checks that test traffic does not move the router's external counters. Sample evidence: [`tests/live_results_2026-12-16.json`](tests/live_results_2026-12-16.json).
+
+## HTTP transport (draft)
+
+For quick local testing only:
+
+```bash
+node index.js --http 8787     # POST /mcp  (JSON-RPC)   GET /health
+```
+
+It binds to `127.0.0.1`, has no sessions, no SSE stream, and no authentication — do not expose it to the internet as is. Remote MCP hosting (streamable HTTP) is not implemented yet.
+
+## Known limits
+
+- The router deliberately returns 0 results for queries made only of generic words (`crypto price`). This server then re-queries the category the words name and says so in a `fallback` field, instead of silently showing nothing.
+- `get_service_details` by URL walks one catalog page (100 records) — the catalog is small by design.
+- The catalog only contains endpoints someone could probe to a valid 402. A service that requires an API key before its 402 is not listed.
+
+## Related
+
+- x402 Router (catalog + SSRF-guarded prober): https://hub.celldc.top/apps/x402-router
+- CellDC futures scanner (paid x402 API, free samples): https://scanner.celldc.top
+- x402 protocol: https://x402.org
+
+## License
+
+No license has been chosen for this repository yet; until one is added, all rights are reserved. Open an issue if you want to use it in a way that needs a license.

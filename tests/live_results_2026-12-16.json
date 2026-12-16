@@ -1,0 +1,302 @@
+{
+  "ran_at": "2026-12-16T00:20:18.452Z",
+  "router": "https://hub.celldc.top/apps/x402-router",
+  "scanner": "https://scanner.celldc.top",
+  "results": [
+    {
+      "name": "initialize + tools/list over stdio (live)",
+      "ok": true,
+      "detail": {
+        "tools": [
+          "search_x402_services",
+          "verify_x402_service",
+          "get_service_details",
+          "preview_futures_signal"
+        ]
+      }
+    },
+    {
+      "name": "search_x402_services: Korean funding query ranks our scanner first",
+      "ok": true,
+      "detail": {
+        "total": 2,
+        "top": "https://scanner.celldc.top/v1/funding",
+        "intake": {
+          "source": "mcp-live-test",
+          "sourceFrom": "query",
+          "channel": "mcp-live-test",
+          "internal": true
+        }
+      }
+    },
+    {
+      "name": "search_x402_services: max_price_usd caps every returned price",
+      "ok": true,
+      "detail": {
+        "returned": 5,
+        "prices": [
+          0.001,
+          0.001,
+          0.002,
+          0.002,
+          0.002
+        ]
+      }
+    },
+    {
+      "name": "verify_x402_service: our funding endpoint re-probes as verified 100",
+      "ok": true,
+      "detail": [
+        "https://scanner.celldc.top/v1/funding — verified (score 100), re-probed now",
+        "price: $0.003 | latency: 810 ms | success rate: 1",
+        "metadata: complete"
+      ]
+    },
+    {
+      "name": "get_service_details: endpoint URL resolves to a record with history",
+      "ok": true,
+      "detail": [
+        "Binance futures squeeze & breakout scan (30 symbols) — https://scanner.celldc.top/v1/squeeze",
+        "category: crypto | price: $0.005 | seller: CellDC",
+        "verification: verified (score 100) | latency: 964 ms | success rate: 1"
+      ]
+    },
+    {
+      "name": "get_service_details: service id from search resolves",
+      "ok": true,
+      "detail": {
+        "id": "svc_52c1bc1b76"
+      }
+    },
+    {
+      "name": "preview_futures_signal: free funding sample from the scanner",
+      "ok": true,
+      "detail": {
+        "bytes": 1982
+      }
+    },
+    {
+      "name": "SSRF (live router): verify_x402_service refuses loopback http://127.0.0.1:3048/health",
+      "ok": true,
+      "detail": {
+        "code": "private_ip",
+        "head": "Tool \"verify_x402_service\" failed: Private, loopback or reserved IP addresses are blocked."
+      }
+    },
+    {
+      "name": "SSRF (live router): verify_x402_service refuses cloud metadata http://169.254.169.254/latest/meta-data",
+      "ok": true,
+      "detail": {
+        "code": "private_ip",
+        "head": "Tool \"verify_x402_service\" failed: Private, loopback or reserved IP addresses are blocked."
+      }
+    },
+    {
+      "name": "SSRF (live router): verify_x402_service refuses RFC1918 http://10.0.0.5/x",
+      "ok": true,
+      "detail": {
+        "code": "private_ip",
+        "head": "Tool \"verify_x402_service\" failed: Private, loopback or reserved IP addresses are blocked."
+      }
+    },
+    {
+      "name": "SSRF (live router): verify_x402_service refuses RFC1918 http://192.168.0.10/x",
+      "ok": true,
+      "detail": {
+        "code": "private_ip",
+        "head": "Tool \"verify_x402_service\" failed: Private, loopback or reserved IP addresses are blocked."
+      }
+    },
+    {
+      "name": "SSRF (live): non-http scheme is rejected inside the MCP server",
+      "ok": true,
+      "detail": {
+        "head": "`endpoint` must be an http(s) URL."
+      }
+    },
+    {
+      "name": "rate limit (live router): register limit 6/min surfaces as rate_limited",
+      "ok": true,
+      "detail": {
+        "attempts": 9,
+        "rateLimited": 7,
+        "firstLimitedAt": 2
+      }
+    },
+    {
+      "name": "stats after the MCP run stay internal (externalSearches unchanged by this test)",
+      "ok": true,
+      "detail": {
+        "externalSearches": 0,
+        "internalTestSearches": 84,
+        "bySource": {
+          "mcp-live-test": 53,
+          "internal-test": 27,
+          "mcp-sample": 2,
+          "bazaar": 1,
+          "cursor": 1
+        },
+        "bySourceExternal": {}
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "test": "search_korean_funding",
+      "total": 2,
+      "intake": {
+        "source": "mcp-live-test",
+        "sourceFrom": "query",
+        "channel": "mcp-live-test",
+        "internal": true
+      },
+      "top3": [
+        {
+          "url": "https://scanner.celldc.top/v1/funding",
+          "price": 0.003,
+          "score": 100
+        },
+        {
+          "url": "https://api.youraitools.co/cryptoprice/v1/price",
+          "price": 0.001,
+          "score": 100
+        }
+      ]
+    },
+    {
+      "test": "search_max_price",
+      "cap": 0.002,
+      "returned": [
+        {
+          "url": "https://api.youraitools.co/cryptoprice/v1/price",
+          "price": 0.001
+        },
+        {
+          "url": "https://penger-oracle.run402.com/api/crypto-price",
+          "price": 0.001
+        },
+        {
+          "url": "https://agent-data-tools.revmesh2074.workers.dev/price/token",
+          "price": 0.002
+        },
+        {
+          "url": "https://crypto-price-api.heri-api.workers.dev/price",
+          "price": 0.002
+        },
+        {
+          "url": "https://horizonpulse.dev/api/pulse",
+          "price": 0.002
+        }
+      ]
+    },
+    {
+      "test": "verify_own_funding",
+      "text": [
+        "https://scanner.celldc.top/v1/funding — verified (score 100), re-probed now",
+        "price: $0.003 | latency: 810 ms | success rate: 1",
+        "metadata: complete",
+        "failing checks: none"
+      ]
+    },
+    {
+      "test": "ssrf_refused",
+      "endpoint": "http://127.0.0.1:3048/health",
+      "label": "loopback",
+      "code": "private_ip",
+      "text": "Tool \"verify_x402_service\" failed: Private, loopback or reserved IP addresses are blocked."
+    },
+    {
+      "test": "ssrf_refused",
+      "endpoint": "http://169.254.169.254/latest/meta-data",
+      "label": "cloud metadata",
+      "code": "private_ip",
+      "text": "Tool \"verify_x402_service\" failed: Private, loopback or reserved IP addresses are blocked."
+    },
+    {
+      "test": "ssrf_refused",
+      "endpoint": "http://10.0.0.5/x",
+      "label": "RFC1918",
+      "code": "private_ip",
+      "text": "Tool \"verify_x402_service\" failed: Private, loopback or reserved IP addresses are blocked."
+    },
+    {
+      "test": "ssrf_refused",
+      "endpoint": "http://192.168.0.10/x",
+      "label": "RFC1918",
+      "code": "private_ip",
+      "text": "Tool \"verify_x402_service\" failed: Private, loopback or reserved IP addresses are blocked."
+    },
+    {
+      "test": "rate_limit",
+      "attempts": [
+        {
+          "i": 0,
+          "isError": true,
+          "limited": false,
+          "code": "private_ip"
+        },
+        {
+          "i": 1,
+          "isError": true,
+          "limited": false,
+          "code": "private_ip"
+        },
+        {
+          "i": 2,
+          "isError": true,
+          "limited": true,
+          "code": "rate_limited"
+        },
+        {
+          "i": 3,
+          "isError": true,
+          "limited": true,
+          "code": "rate_limited"
+        },
+        {
+          "i": 4,
+          "isError": true,
+          "limited": true,
+          "code": "rate_limited"
+        },
+        {
+          "i": 5,
+          "isError": true,
+          "limited": true,
+          "code": "rate_limited"
+        },
+        {
+          "i": 6,
+          "isError": true,
+          "limited": true,
+          "code": "rate_limited"
+        },
+        {
+          "i": 7,
+          "isError": true,
+          "limited": true,
+          "code": "rate_limited"
+        },
+        {
+          "i": 8,
+          "isError": true,
+          "limited": true,
+          "code": "rate_limited"
+        }
+      ]
+    },
+    {
+      "test": "stats_after",
+      "externalSearches": 0,
+      "internalTestSearches": 84,
+      "bySource": {
+        "mcp-live-test": 53,
+        "internal-test": 27,
+        "mcp-sample": 2,
+        "bazaar": 1,
+        "cursor": 1
+      },
+      "bySourceExternal": {}
+    }
+  ]
+}
