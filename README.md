@@ -1,8 +1,10 @@
 # x402 Router MCP
 
+> **AgentCent** is the public brand of the x402 router this server connects to (UI, docs and `/llms.txt` at [hub.celldc.top/apps/x402-router](https://hub.celldc.top/apps/x402-router)); this MCP server and its repo keep the name **`x402-router-mcp`**.
+
 An [MCP](https://modelcontextprotocol.io) server that lets AI agents **discover, verify and inspect x402-paid HTTP APIs** — before a single cent is spent.
 
-It wraps the public [x402 Router](https://hub.celldc.top/apps/x402-router) catalog (search + SSRF-guarded, payment-free probing of HTTP 402 endpoints) and the [CellDC futures scanner](https://scanner.celldc.top) free samples. Works with Claude Desktop, Cursor, Cline, Continue, and any client that speaks MCP over stdio (JSON-RPC 2.0).
+It wraps the public [AgentCent](https://hub.celldc.top/apps/x402-router) catalog (formerly "x402 Router"; search + SSRF-guarded, payment-free probing of HTTP 402 endpoints) and the [CellDC futures scanner](https://scanner.celldc.top) free samples. Works with Claude Desktop, Cursor, Cline, Continue, and any client that speaks MCP over stdio (JSON-RPC 2.0).
 
 - **Zero dependencies** · Node 18+ · ~700 lines
 - **No custody, no payments** — see [Security model](#security-model)
