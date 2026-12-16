@@ -1,0 +1,55 @@
+{
+  "manifest_version": "0.3",
+  "name": "x402-router-mcp",
+  "display_name": "x402 Router",
+  "version": "0.1.0",
+  "description": "Search and verify x402-paid HTTP APIs before paying — catalog search, payment-free endpoint probes, service details.",
+  "long_description": "An MCP server for the x402 Router catalog. It lets an agent find machine-payable HTTP APIs by need (Korean or English), verify that a seller endpoint answers with a valid HTTP 402 challenge and complete payment terms (probed with no payment through an SSRF-guarded prober), read a service's metadata, verification history and uptime, and preview the CellDC Binance futures scanner's free samples.\n\nNon-custodial: the server holds no wallet, key or balance and no tool can pay. Payment is always buyer -> seller, direct.",
+  "author": {
+    "name": "kgy7247",
+    "url": "https://github.com/kgy7247"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kgy7247/x402-router-mcp.git"
+  },
+  "homepage": "https://github.com/kgy7247/x402-router-mcp",
+  "documentation": "https://github.com/kgy7247/x402-router-mcp#readme",
+  "support": "https://github.com/kgy7247/x402-router-mcp/issues",
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/index.js"],
+      "env": {
+        "X402_MCP_CLIENT": "mcpb"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "search_x402_services",
+      "description": "Search verified x402-paid HTTP APIs by need (natural language, Korean or English)."
+    },
+    {
+      "name": "verify_x402_service",
+      "description": "Probe one seller endpoint without paying and report score, failing checks and missing metadata."
+    },
+    {
+      "name": "get_service_details",
+      "description": "Read a catalog record by service id or endpoint URL."
+    },
+    {
+      "name": "preview_futures_signal",
+      "description": "Free sample from the CellDC Binance futures scanner (squeeze or funding)."
+    }
+  ],
+  "keywords": ["x402", "http-402", "usdc", "api-catalog", "ai-agents", "payments"],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
