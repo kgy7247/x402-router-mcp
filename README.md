@@ -8,7 +8,16 @@ It wraps the public [x402 Router](https://hub.celldc.top/apps/x402-router) catal
 - **No custody, no payments** — see [Security model](#security-model)
 - **Korean and English** natural-language search out of the box
 
+[![x402-router-mcp MCP server](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp)
+
 ---
+
+## Try it on Glama
+
+This server is listed on [Glama](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp). On the listing you can:
+
+- browse the server's tools and check its quality score
+- test the server online using the [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## Why
 
