@@ -192,4 +192,4 @@ It binds to `127.0.0.1`, has no sessions, no SSE stream, and no authentication â
 
 ## License
 
-No license has been chosen for this repository yet; until one is added, all rights are reserved. Open an issue if you want to use it in a way that needs a license.
+[MIT](LICENSE) Â© 2026 kgy7247
