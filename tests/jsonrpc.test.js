@@ -218,6 +218,14 @@ function textOf(response) {
     assert.deepEqual(preview.inputSchema.properties.type.enum, ['squeeze', 'funding']);
   });
 
+  await check('tools/list marks all 4 tools as read-only (annotations)', async () => {
+    const expected = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+    assert.equal(tools.length, 4);
+    for (const tool of tools) {
+      assert.deepEqual(tool.annotations, expected, `${tool.name} annotations`);
+    }
+  });
+
   await check('tools/call search_x402_services returns items, price and source=mcp-test', async () => {
     const response = await mcp.request('tools/call', { name: 'search_x402_services', arguments: { query: 'funding', limit: 2 } });
     assert.ok(!response.result.isError, textOf(response));

@@ -41,7 +41,7 @@ This MCP server answers those from a catalog of endpoints that were probed with 
 | `get_service_details` | `service_id_or_endpoint` (required) | Full catalog record by id (`svc_…`) or by endpoint URL: metadata, payment terms, verification history, uptime, and how often the record has been shown in searches. |
 | `preview_futures_signal` | `type`: `squeeze` \| `funding` | Free sample from the CellDC Binance futures scanner (30 USD-M pairs). Useful to see the response shape before paying for `/v1/squeeze` (**$0.005**) or `/v1/funding` (**$0.003**). |
 
-`search_x402_services`, `get_service_details` and `preview_futures_signal` are read-only. `verify_x402_service` has a side effect: an endpoint that is not in the catalog yet gets registered (and probed) as part of the call.
+All four tools advertise MCP tool annotations `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` — none writes local files, deletes data or moves money. The one remote state change is that `verify_x402_service` registers an endpoint that is not in the catalog yet so the router can probe it.
 
 ## Install
 

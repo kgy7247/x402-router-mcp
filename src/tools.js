@@ -15,6 +15,15 @@
 const client = require('./routerClient');
 const { config } = require('./config');
 
+// MCP tool annotations (MCP spec 2025-06-18): every tool only reads from or probes
+// the public catalog / free scanner sample. None writes local files, none pays.
+const READ_ONLY_ANNOTATIONS = Object.freeze({
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+});
+
 const LIMIT_DEFAULT = 5;
 const LIMIT_MAX = 50;
 
@@ -33,7 +42,7 @@ const TOOLS = [
       required: ['query'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true, openWorldHint: true },
+    annotations: READ_ONLY_ANNOTATIONS,
   },
   {
     name: 'verify_x402_service',
@@ -47,7 +56,7 @@ const TOOLS = [
       required: ['endpoint'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: false, openWorldHint: true, idempotentHint: true },
+    annotations: READ_ONLY_ANNOTATIONS,
   },
   {
     name: 'get_service_details',
@@ -61,7 +70,7 @@ const TOOLS = [
       required: ['service_id_or_endpoint'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true, openWorldHint: true },
+    annotations: READ_ONLY_ANNOTATIONS,
   },
   {
     name: 'preview_futures_signal',
@@ -74,7 +83,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true, openWorldHint: true },
+    annotations: READ_ONLY_ANNOTATIONS,
   },
 ];
 
