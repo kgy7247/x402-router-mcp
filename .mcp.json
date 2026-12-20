@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "x402-router": {
+      "command": "npx",
+      "args": ["-y", "x402-router-mcp"]
+    }
+  }
+}

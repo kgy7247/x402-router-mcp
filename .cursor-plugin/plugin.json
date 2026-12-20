@@ -1,0 +1,15 @@
+{
+  "name": "x402-router",
+  "displayName": "x402 Router",
+  "version": "0.1.4",
+  "description": "Find and verify x402-paid HTTP APIs before paying: catalog search, payment-free endpoint probes, and catalog details.",
+  "author": {
+    "name": "kgy7247",
+    "url": "https://github.com/kgy7247"
+  },
+  "license": "MIT",
+  "keywords": ["mcp", "x402", "api-discovery", "payments", "usdc", "ai-agents"],
+  "logo": "icon.png",
+  "homepage": "https://github.com/kgy7247/x402-router-mcp#readme",
+  "repository": "https://github.com/kgy7247/x402-router-mcp"
+}
