@@ -218,12 +218,24 @@ function textOf(response) {
     assert.deepEqual(preview.inputSchema.properties.type.enum, ['squeeze', 'funding']);
   });
 
-  await check('tools/list marks all 4 tools as read-only (annotations)', async () => {
-    const expected = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+  await check('tools/list declares a title and accurate annotations on all 4 tools', async () => {
+    const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+    const expected = {
+      search_x402_services: { title: 'Search x402 services', ...readOnly },
+      get_service_details: { title: 'Get x402 service details', ...readOnly },
+      preview_futures_signal: { title: 'Preview futures signal sample', ...readOnly },
+      // verify POSTs /api/register or /api/services/<id>/check: additive, not read-only, new probe per call.
+      verify_x402_service: { title: 'Verify x402 seller endpoint', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    };
     assert.equal(tools.length, 4);
     for (const tool of tools) {
-      assert.deepEqual(tool.annotations, expected, `${tool.name} annotations`);
+      assert.deepEqual(tool.annotations, expected[tool.name], `${tool.name} annotations`);
+      assert.equal(tool.title, expected[tool.name].title, `${tool.name} top-level title`);
+      assert.equal(typeof tool.annotations.title, 'string');
+      assert.ok(tool.annotations.title.length > 0);
     }
+    const verify = tools.find((t) => t.name === 'verify_x402_service');
+    assert.equal(verify.annotations.readOnlyHint, false, 'verify writes to the router catalog');
   });
 
   await check('tools/call search_x402_services returns items, price and source=mcp-test', async () => {

@@ -15,14 +15,34 @@
 const client = require('./routerClient');
 const { config } = require('./config');
 
-// MCP tool annotations (MCP spec 2025-06-18): every tool only reads from or probes
-// the public catalog / free scanner sample. None writes local files, none pays.
-const READ_ONLY_ANNOTATIONS = Object.freeze({
+// MCP tool annotations (MCP spec 2025-06-18 ToolAnnotations): a human-readable
+// `title` plus the four behavior hints. None of the tools writes local files or
+// pays anything. search / details / preview only read (the catalog or the free
+// scanner sample). verify_x402_service is the one tool that changes remote state:
+// it asks the router to probe the seller endpoint and POSTs /api/register (new
+// endpoint) or /api/services/<id>/check (existing record), which adds or refreshes
+// a catalog record and appends a probe result. That is additive (no deletion, no
+// payment) but not read-only, and each call records a new probe, so it is not
+// idempotent either.
+const READ_ONLY_HINTS = Object.freeze({
   readOnlyHint: true,
   destructiveHint: false,
   idempotentHint: true,
   openWorldHint: true,
 });
+
+const VERIFY_HINTS = Object.freeze({
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: true,
+});
+
+function readOnlyAnnotations(title) {
+  return { title, ...READ_ONLY_HINTS };
+}
+
+const VERIFY_ANNOTATIONS = Object.freeze({ title: 'Verify x402 seller endpoint', ...VERIFY_HINTS });
 
 const LIMIT_DEFAULT = 5;
 const LIMIT_MAX = 50;
@@ -30,6 +50,7 @@ const LIMIT_MAX = 50;
 const TOOLS = [
   {
     name: 'search_x402_services',
+    title: 'Search x402 services',
     description:
       'Search verified x402-paid HTTP APIs by need (natural language, Korean or English). Returns each service with its price in USDC, verification status/score, latency, when_to_call and the exact URL to call. Read-only; nothing is paid. Payment is always buyer -> seller, direct — the router never holds funds or keys.',
     inputSchema: {
@@ -42,12 +63,13 @@ const TOOLS = [
       required: ['query'],
       additionalProperties: false,
     },
-    annotations: READ_ONLY_ANNOTATIONS,
+    annotations: readOnlyAnnotations('Search x402 services'),
   },
   {
     name: 'verify_x402_service',
+    title: 'Verify x402 seller endpoint',
     description:
-      'Verify one x402 seller endpoint with the router\'s SSRF-guarded prober: calls it with no payment, requires HTTP 402 with parseable PAYMENT-REQUIRED terms (scheme, network, asset, amount, payTo), and returns the verification score, failing checks, and which discovery metadata is missing (description, when_to_call, tags, price, category). If the endpoint is not in the catalog yet it is registered (and probed) first. No payment is made.',
+      'Verify one x402 seller endpoint with the router\'s SSRF-guarded prober: calls it with no payment, requires HTTP 402 with parseable PAYMENT-REQUIRED terms (scheme, network, asset, amount, payTo), and returns the verification score, failing checks, and which discovery metadata is missing (description, when_to_call, tags, price, category). Adds or refreshes the endpoint\'s record in the router catalog: an unknown endpoint is registered and probed first, an existing one is re-probed now (additive only — nothing is deleted and no payment is made).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -56,10 +78,11 @@ const TOOLS = [
       required: ['endpoint'],
       additionalProperties: false,
     },
-    annotations: READ_ONLY_ANNOTATIONS,
+    annotations: VERIFY_ANNOTATIONS,
   },
   {
     name: 'get_service_details',
+    title: 'Get x402 service details',
     description:
       'Read one catalog record by service id (svc_…) or by its exact endpoint URL: seller metadata (name, description, when_to_call, tags, category), payment terms, verification status/score, probe checks and history, uptime, and how often the record has been returned by searches. Read-only; no payment is made.',
     inputSchema: {
@@ -70,10 +93,11 @@ const TOOLS = [
       required: ['service_id_or_endpoint'],
       additionalProperties: false,
     },
-    annotations: READ_ONLY_ANNOTATIONS,
+    annotations: readOnlyAnnotations('Get x402 service details'),
   },
   {
     name: 'preview_futures_signal',
+    title: 'Preview futures signal sample',
     description:
       'Free sample from the CellDC Binance futures scanner (no payment, no key): a squeeze/breakout scan or a funding-rate/APR scan across 30 Binance USD-M pairs. Use it to see the response shape before paying for /v1/squeeze ($0.005) or /v1/funding ($0.003).',
     inputSchema: {
@@ -83,7 +107,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: READ_ONLY_ANNOTATIONS,
+    annotations: readOnlyAnnotations('Preview futures signal sample'),
   },
 ];
 
