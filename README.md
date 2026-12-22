@@ -11,7 +11,7 @@ It wraps the public [AgentCent](https://hub.celldc.top/apps/x402-router) catalog
 - **Korean and English** natural-language search out of the box
 - **Install:** `npx -y x402-router-mcp` — no clone needed
 
-[![x402 Router MCP server](https://mcprush.com/badge/kgy7247-x402-router-mcp/card.svg)](https://mcprush.com/to/kgy7247-x402-router-mcp?ref=badge) [![x402-router-mcp MCP server](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) [![M8ven Score](https://m8ven.ai/badge/mcp/kgy7247-x402-router-mcp-w6zzv9?v=b1bff9fd951c2cb381a5dbb2633a657c)](https://m8ven.ai/mcp/kgy7247/x402-router-mcp-w6zzv9?s=readme)
+[![x402 Router MCP server](https://mcprush.com/badge/kgy7247-x402-router-mcp/card.svg)](https://mcprush.com/to/kgy7247-x402-router-mcp?ref=badge) [![x402-router-mcp MCP server](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) [![M8ven Score](https://m8ven.ai/badge/mcp/kgy7247-x402-router-mcp-w6zzv9?v=b1bff9fd951c2cb381a5dbb2633a657c)](https://m8ven.ai/mcp/kgy7247/x402-router-mcp-w6zzv9?s=readme) [![Stormproof](https://stormproofmcp.com/badge/x402-router.svg)](https://stormproofmcp.com/servers/x402-router)
 
 ---
 
