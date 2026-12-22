@@ -1,7 +1,7 @@
 {
   "name": "x402-router",
   "displayName": "x402 Router",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Find and verify x402-paid HTTP APIs before paying: catalog search, payment-free endpoint probes, and catalog details.",
   "author": {
     "name": "kgy7247",

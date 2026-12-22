@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "x402-router-mcp",
   "display_name": "x402 Router",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Search and verify x402-paid HTTP APIs before paying — catalog search, payment-free endpoint probes, service details.",
   "long_description": "An MCP server for the x402 Router catalog. It lets an agent find machine-payable HTTP APIs by need (Korean or English), verify that a seller endpoint answers with a valid HTTP 402 challenge and complete payment terms (probed with no payment through an SSRF-guarded prober), read a service's metadata, verification history and uptime, and preview the CellDC Binance futures scanner's free samples.\n\nNon-custodial: the server holds no wallet, key or balance and no tool can pay. Payment is always buyer -> seller, direct.",
   "author": {

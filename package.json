@@ -1,6 +1,6 @@
 {
   "name": "x402-router-mcp",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "mcpName": "io.github.kgy7247/x402-router-mcp",
   "description": "MCP server for the x402 Router: search verified x402-paid APIs, verify a seller endpoint with a payment-free SSRF-guarded probe, read catalog details, and preview the CellDC futures scanner samples. Non-custodial — payment is always buyer -> seller.",
   "license": "MIT",
