@@ -30,6 +30,17 @@ function log(...args) {
 
 function startStdio() {
   const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+  // stdin can close before an async handlePayload() (network tool call) finishes
+  // — e.g. `echo '{...}' | npx x402-router-mcp`. Wait for every in-flight
+  // request and its stdout write to finish before the process ends.
+  let pending = 0;
+  let stdinClosed = false;
+  const exitWhenIdle = () => {
+    if (stdinClosed && pending === 0) {
+      // Let Node flush stdout and exit naturally instead of process.exit().
+      process.exitCode = 0;
+    }
+  };
   rl.on('line', async (line) => {
     const text = line.trim();
     if (!text) return;
@@ -40,6 +51,7 @@ function startStdio() {
       process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })}\n`);
       return;
     }
+    pending += 1;
     try {
       const response = await handlePayload(payload);
       if (response !== null && response !== undefined) {
@@ -49,9 +61,15 @@ function startStdio() {
       log('handler error:', error && error.stack ? error.stack : error);
       const id = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload.id ?? null : null;
       process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, error: { code: -32603, message: 'Internal error' } })}\n`);
+    } finally {
+      pending -= 1;
+      exitWhenIdle();
     }
   });
-  rl.on('close', () => process.exit(0));
+  rl.on('close', () => {
+    stdinClosed = true;
+    exitWhenIdle();
+  });
   log(`stdio ready — router=${config.routerUrl} source=${config.source}`);
 }
 

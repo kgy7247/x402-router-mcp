@@ -68,7 +68,7 @@ const mock = http.createServer((req, res) => {
     }
     if (category) filtered = filtered.filter((s) => s.category === category);
     if (maxPrice !== null) filtered = filtered.filter((s) => s.priceUsd !== null && s.priceUsd <= Number(maxPrice));
-    return send(200, {
+    const reply = () => send(200, {
       ok: true,
       total: filtered.length,
       q: url.searchParams.get('q') || null,
@@ -77,6 +77,9 @@ const mock = http.createServer((req, res) => {
       intake: { source: url.searchParams.get('source'), channel: url.searchParams.get('source'), internal: req.headers['x-test'] === '1' },
       items: filtered,
     });
+    // "slowpipe" keeps the request in flight long enough for a piped stdin to close first.
+    if (q.includes('slowpipe')) return setTimeout(reply, 300);
+    return reply();
   }
 
   if (req.method === 'GET' && url.pathname === '/api/services/svc_abc1234567') {
@@ -396,6 +399,42 @@ function textOf(response) {
     assert.match(await got, /-32700/);
     const ping = await mcp.request('ping', {});
     assert.deepEqual(ping.result, {});
+  });
+
+  await check('piped stdin: slow tool response is not lost when stdin closes first', async () => {
+    const input = [
+      JSON.stringify({ jsonrpc: '2.0', id: 101, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pipe-test', version: '1.0.0' } } }),
+      JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} }),
+      JSON.stringify({ jsonrpc: '2.0', id: 102, method: 'tools/call', params: { name: 'search_x402_services', arguments: { query: 'funding slowpipe', limit: 1 } } }),
+    ].join('\n') + '\n';
+    const child = spawn(NODE, [SERVER], {
+      env: {
+        ...process.env,
+        X402_ROUTER_URL: MOCK,
+        X402_SCANNER_URL: MOCK,
+        X402_MCP_CLIENT: 'test',
+        X402_MCP_TEST: '1',
+        X402_TIMEOUT_MS: '8000',
+      },
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    let out = '';
+    child.stdout.on('data', (chunk) => { out += chunk.toString('utf8'); });
+    child.stderr.on('data', () => { /* server logs stay out of the test output */ });
+    const exited = new Promise((resolve) => child.on('close', (code) => resolve(code)));
+    child.stdin.end(input);
+    const code = await Promise.race([
+      exited,
+      new Promise((_, reject) => setTimeout(() => { child.kill('SIGKILL'); reject(new Error('piped server did not exit within 10s')); }, 10000)),
+    ]);
+    assert.equal(code, 0, `exit code ${code}`);
+    const messages = out.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => JSON.parse(line));
+    const ids = messages.map((message) => message.id);
+    assert.ok(ids.includes(101), `initialize response missing; got ids ${JSON.stringify(ids)}`);
+    assert.ok(ids.includes(102), `slow tools/call response lost after stdin close; got ids ${JSON.stringify(ids)}`);
+    const toolResponse = messages.find((message) => message.id === 102);
+    assert.ok(!toolResponse.result.isError, textOf(toolResponse));
+    assert.match(textOf(toolResponse), /Mock funding scan/);
   });
 
   mcp.child.kill('SIGTERM');
