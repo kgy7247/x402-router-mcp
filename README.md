@@ -188,7 +188,7 @@ Non-`http(s)` schemes (`file:`, `data:`, `ftp:`, …) are rejected inside this s
 ## Testing
 
 ```bash
-npm test            # offline: real server over stdio against a local mock router/scanner — 20/20
+npm test            # offline: real server over stdio against a local mock router/scanner — 24/24
 npm run test:live   # live: against the production router and scanner — 14/14
 ```
 

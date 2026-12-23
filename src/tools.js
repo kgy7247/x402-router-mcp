@@ -350,7 +350,9 @@ const HANDLERS = {
  * (content + isError) instead of crashing the transport.
  */
 async function callTool(name, args) {
-  const handler = HANDLERS[name];
+  // Own-property check only: a plain-object lookup would resolve prototype keys
+  // (constructor, toString, hasOwnProperty, __proto__, …) to built-in functions.
+  const handler = Object.hasOwn(HANDLERS, name) ? HANDLERS[name] : null;
   if (!handler) {
     return textResult(`Unknown tool "${name}". Available: ${Object.keys(HANDLERS).join(', ')}`, { isError: true });
   }

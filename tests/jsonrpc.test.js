@@ -10,6 +10,7 @@
  *   node tests/jsonrpc.test.js        (or: npm test)
  */
 const http = require('node:http');
+const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const assert = require('node:assert');
@@ -377,6 +378,63 @@ function textOf(response) {
     // the process still answers
     const ping = await mcp.request('ping', {});
     assert.deepEqual(ping.result, {});
+  });
+
+  await check('prototype-key tool names -> Unknown tool, never a built-in function', async () => {
+    for (const name of ['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__']) {
+      const response = await mcp.request('tools/call', { name, arguments: { query: 'x' } });
+      assert.ok(response.result, `${name}: result missing`);
+      assert.ok(Array.isArray(response.result.content), `${name}: result must be MCP content, got ${JSON.stringify(response.result).slice(0, 120)}`);
+      assert.equal(response.result.isError, true, name);
+      assert.match(textOf(response), /Unknown tool/, name);
+    }
+    const ping = await mcp.request('ping', {});
+    assert.deepEqual(ping.result, {});
+  });
+
+  await check('draft HTTP transport: malformed Host header -> 400 bad_request, server stays alive', async () => {
+    const HTTP_PORT = 3972;
+    const child = spawn(NODE, [SERVER, '--http', String(HTTP_PORT)], {
+      env: {
+        ...process.env,
+        X402_ROUTER_URL: MOCK,
+        X402_SCANNER_URL: MOCK,
+        X402_MCP_CLIENT: 'test',
+        X402_MCP_TEST: '1',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    try {
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('http transport did not start')), 5000);
+        child.stderr.on('data', (chunk) => {
+          if (chunk.toString('utf8').includes('listening')) {
+            clearTimeout(timer);
+            resolve();
+          }
+        });
+      });
+      const rawRequest = (text) => new Promise((resolve, reject) => {
+        const socket = net.connect(HTTP_PORT, '127.0.0.1', () => socket.write(text));
+        let out = '';
+        socket.setTimeout(5000, () => {
+          socket.destroy();
+          reject(new Error('raw request timed out'));
+        });
+        socket.on('data', (chunk) => { out += chunk.toString('utf8'); });
+        socket.on('end', () => resolve(out));
+        socket.on('close', () => resolve(out));
+        socket.on('error', reject);
+      });
+      const bad = await rawRequest('GET /health HTTP/1.1\r\nHost: a b\r\nConnection: close\r\n\r\n');
+      assert.match(bad, /^HTTP\/1\.1 400/, `got: ${bad.slice(0, 120)}`);
+      assert.match(bad, /bad_request/);
+      const good = await rawRequest('GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n');
+      assert.match(good, /^HTTP\/1\.1 200/);
+      assert.match(good, /"ok":true/);
+    } finally {
+      child.kill('SIGTERM');
+    }
   });
 
   await check('unknown JSON-RPC method -> -32601', async () => {

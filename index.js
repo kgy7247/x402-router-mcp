@@ -75,7 +75,15 @@ function startStdio() {
 
 function startHttp(port) {
   const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    // A malformed Host header (e.g. "a b") makes new URL() throw; answer 400
+    // instead of letting the rejection crash the draft HTTP server.
+    let url;
+    try {
+      url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    } catch {
+      res.writeHead(400, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ ok: false, error: 'bad_request' }));
+    }
     if (req.method === 'GET' && url.pathname === '/health') {
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({
