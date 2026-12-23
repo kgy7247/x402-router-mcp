@@ -6,21 +6,27 @@ An [MCP](https://modelcontextprotocol.io) server that lets AI agents **discover,
 
 It wraps the public [AgentCent](https://hub.celldc.top/apps/x402-router) catalog (formerly "x402 Router"; search + SSRF-guarded, payment-free probing of HTTP 402 endpoints) and the [CellDC futures scanner](https://scanner.celldc.top) free samples. Works with Claude Desktop, Cursor, Cline, Continue, and any client that speaks MCP over stdio (JSON-RPC 2.0).
 
-- **Zero dependencies** · Node 18+ · ~700 lines
+- **Zero dependencies** · Node 18+ · ~830 lines
 - **No custody, no payments** — see [Security model](#security-model)
 - **Korean and English** natural-language search out of the box
 - **Install:** `npx -y x402-router-mcp` — no clone needed
 
-[![x402 Router MCP server](https://mcprush.com/badge/kgy7247-x402-router-mcp/card.svg)](https://mcprush.com/to/kgy7247-x402-router-mcp?ref=badge) [![x402-router-mcp MCP server](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) [![M8ven Score](https://m8ven.ai/badge/mcp/kgy7247-x402-router-mcp-w6zzv9?v=b1bff9fd951c2cb381a5dbb2633a657c)](https://m8ven.ai/mcp/kgy7247/x402-router-mcp-w6zzv9?s=readme) [![Stormproof](https://stormproofmcp.com/badge/x402-router.svg)](https://stormproofmcp.com/servers/x402-router)
+[![npm](https://img.shields.io/npm/v/x402-router-mcp)](https://www.npmjs.com/package/x402-router-mcp) [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-active-brightgreen)](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-router-mcp) [![x402 Router MCP server](https://mcprush.com/badge/kgy7247-x402-router-mcp/card.svg)](https://mcprush.com/kgy7247/x402-router-mcp) [![x402-router-mcp MCP server](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) [![M8ven Score](https://m8ven.ai/badge/mcp/kgy7247/x402-router-mcp)](https://m8ven.ai/mcp/kgy7247/x402-router-mcp?s=readme) [![Stormproof](https://stormproofmcp.com/badge/x402-router.svg)](https://stormproofmcp.com/servers/x402-router)
 
 ---
 
-## Try it on Glama
+## Verified listings
 
-This server is listed on [Glama](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp). On the listing you can:
+| Directory | Listing | Status |
+| --- | --- | --- |
+| npm | [`x402-router-mcp`](https://www.npmjs.com/package/x402-router-mcp) | `v0.1.6` |
+| Official MCP Registry | [`io.github.kgy7247/x402-router-mcp`](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-router-mcp) | `active` · `0.1.6` |
+| Glama | [x402-router-mcp](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) | rated **A** · claimed by maintainer · tool definitions A · 4 tools |
+| mcprush | [x402 Router MCP](https://mcprush.com/kgy7247/x402-router-mcp) | **Grade A** · **99/100** trust score · 4 tools |
+| M8ven | [x402 Router](https://m8ven.ai/mcp/kgy7247/x402-router-mcp) | **Grade B** · Verified Publisher · 4 tools · read 2026-12-22 |
+| Stormproof | [X402 Router](https://stormproofmcp.com/servers/x402-router) | Community · Maintainer verified · 11/11 checks pass |
 
-- browse the server's tools and check its quality score
-- test the server online using the [MCP Inspector](https://glama.ai/mcp/inspector)
+Checked 2026-12-23. On [Glama](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) you can browse the tools and quality score, or test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ## Why
 
