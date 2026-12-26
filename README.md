@@ -19,8 +19,8 @@ It wraps the public [AgentCent](https://hub.celldc.top/apps/x402-router) catalog
 
 | Directory | Listing | Status |
 | --- | --- | --- |
-| npm | [`x402-router-mcp`](https://www.npmjs.com/package/x402-router-mcp) | `v0.1.6` |
-| Official MCP Registry | [`io.github.kgy7247/x402-router-mcp`](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-router-mcp) | `active` · `0.1.6` |
+| npm | [`x402-router-mcp`](https://www.npmjs.com/package/x402-router-mcp) | `v0.1.7` |
+| Official MCP Registry | [`io.github.kgy7247/x402-router-mcp`](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-router-mcp) | `active` · `0.1.7` |
 | Glama | [x402-router-mcp](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) | rated **A** · claimed by maintainer · tool definitions A · 4 tools |
 | mcprush | [x402 Router MCP](https://mcprush.com/kgy7247/x402-router-mcp) | **Grade A** · **99/100** trust score · 4 tools |
 | M8ven | [x402 Router](https://m8ven.ai/mcp/kgy7247/x402-router-mcp) | **Grade B** · Verified Publisher · 4 tools · read 2026-12-22 |

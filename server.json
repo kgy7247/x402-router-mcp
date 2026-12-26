@@ -7,20 +7,20 @@
     "url": "https://github.com/kgy7247/x402-router-mcp",
     "source": "github"
   },
-  "version": "0.1.6",
+  "version": "0.1.7",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "x402-router-mcp",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "transport": {
         "type": "stdio"
       }
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/kgy7247/x402-router-mcp/releases/download/v0.1.6/x402-router-mcp.mcpb",
-      "fileSha256": "9ae6309162859efc4de06c745df060fcdb5e8a2d8694858838779b73390bca8d",
+      "identifier": "https://github.com/kgy7247/x402-router-mcp/releases/download/v0.1.7/x402-router-mcp.mcpb",
+      "fileSha256": "45df232721796f499aa246c8610e5ed74a2091dba9e03d2403f9da54f69677c0",
       "transport": {
         "type": "stdio"
       }
