@@ -25,8 +25,9 @@ It wraps the public [AgentCent](https://hub.celldc.top/apps/x402-router) catalog
 | mcprush | [x402 Router MCP](https://mcprush.com/kgy7247/x402-router-mcp) | **Grade A** · **99/100** trust score · 4 tools |
 | M8ven | [x402 Router](https://m8ven.ai/mcp/kgy7247/x402-router-mcp) | **Grade B** · Verified Publisher · 4 tools · read 2026-12-22 |
 | Stormproof | [X402 Router](https://stormproofmcp.com/servers/x402-router) | Community · Maintainer verified · 11/11 checks pass |
+| awesome-mcp-list | [README — 🔎 Search](https://github.com/MobinX/awesome-mcp-list#-search) | listed in **Search** · merged in [`380a8d9`](https://github.com/MobinX/awesome-mcp-list/commit/380a8d9a0d1cd1b395c1935ce365e2335c22e927) (PR [#2287](https://github.com/MobinX/awesome-mcp-list/pull/2287)) · read 2026-12-27 |
 
-Checked 2026-12-23. On [Glama](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) you can browse the tools and quality score, or test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector).
+Checked 2026-12-23; awesome-mcp-list entry merged 2026-12-27. On [Glama](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) you can browse the tools and quality score, or test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ## Why
 
