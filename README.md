@@ -12,6 +12,8 @@ It wraps the public [AgentCent](https://hub.celldc.top/apps/x402-router) catalog
 - **Install:** `npx -y x402-router-mcp` — no clone needed
 
 [![npm](https://img.shields.io/npm/v/x402-router-mcp)](https://www.npmjs.com/package/x402-router-mcp) [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-active-brightgreen)](https://registry.modelcontextprotocol.io/?q=io.github.kgy7247%2Fx402-router-mcp) [![x402 Router MCP server](https://mcprush.com/badge/kgy7247-x402-router-mcp/card.svg)](https://mcprush.com/kgy7247/x402-router-mcp) [![x402-router-mcp MCP server](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kgy7247/x402-router-mcp) [![M8ven Score](https://m8ven.ai/badge/mcp/kgy7247/x402-router-mcp)](https://m8ven.ai/mcp/kgy7247/x402-router-mcp?s=readme) [![Stormproof](https://stormproofmcp.com/badge/x402-router.svg)](https://stormproofmcp.com/servers/x402-router)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-kgy7247-x402-router-mcp-bf0cebf6/badge.svg)](https://www.tensorblock.co/mcp/servers/github-kgy7247-x402-router-mcp-bf0cebf6)
+
 
 ---
 
